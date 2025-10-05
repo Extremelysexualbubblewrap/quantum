@@ -69,10 +69,59 @@ python quantum_computer.py --device aws
 
 When you run this command, you will see output indicating that an AWS quantum task has started. The script will wait for the task to complete and then print the results.
 
+## Quantum Random Number Generation (QRNG) Service
+
+This project also includes a web service for generating quantum random numbers using the local simulator.
+
+### Running the QRNG Service
+
+1.  **Start the Flask web server:**
+    ```bash
+    python app.py
+    ```
+    The server will start on `http://127.0.0.1:5001`.
+
+2.  **Request a random number:**
+    Open a new terminal and use `curl` to make a request to the `/random` endpoint. You can specify the number of random bits you want with the `n_bits` query parameter.
+
+    *   **Get 8 random bits (default):**
+        ```bash
+        curl http://127.0.0.1:5001/random
+        ```
+
+    *   **Get 16 random bits:**
+        ```bash
+        curl "http://127.0.0.1:5001/random?n_bits=16"
+        ```
+
+    You will receive a JSON response containing the random number as a bitstring.
+
+## Monetization Strategy
+
+While this application provides a functional QRNG service, it is a foundational step towards a monetizable product. True revenue generation requires building a commercial service around this core technology. Here are several potential strategies:
+
+*   **API Subscription Model:** Offer tiered access to the QRNG API.
+    *   **Free Tier:** A limited number of free requests for developers to try the service.
+    *   **Paid Tiers:** Offer higher request limits, faster response times, and access to more advanced features (like running on real QPUs) for a monthly subscription fee.
+*   **Usage-Based Pricing:** Charge customers per-request or per-block of random numbers generated. This is a common model for utility APIs.
+*   **Certified Randomness:** For applications requiring high-assurance randomness (e.g., regulated gaming, cryptography), provide a "certified" or "audited" random number service. This could involve generating numbers on actual quantum hardware and providing a certificate of authenticity, which would command a premium price.
+
+Implementing these strategies would require adding user authentication, a payment gateway (like Stripe), and a robust API management layer.
+
 ## Next Steps
 
-This is just the beginning! Here are some ideas for extending this project:
+This project provides a solid foundation for a commercial QRNG service. Here are the next steps to turn this proof-of-concept into a monetizable product:
 
-*   Run the circuit on actual quantum hardware (QPUs) available through AWS Braket by changing the device ARN.
-*   Implement more complex quantum algorithms like Grover's or Shor's algorithm.
-*   Analyze the results in more detail, for example by plotting a histogram of the measurement counts.
+*   **Implement User Authentication:**
+    *   Add a user registration and login system.
+    *   Generate API keys for authenticated users to track usage.
+*   **Integrate a Payment Gateway:**
+    *   Integrate a service like Stripe or PayPal to handle subscriptions and payments.
+    *   Create different pricing tiers and plans.
+*   **Build a Production-Ready API:**
+    *   Implement API rate limiting and throttling to prevent abuse.
+    *   Add a dashboard for users to view their API usage and manage their subscription.
+*   **Expand to Real Quantum Hardware:**
+    *   Modify the application to allow paying users to run their requests on actual QPUs available through AWS Braket. This would be a premium feature.
+*   **Develop a Frontend/Website:**
+    *   Create a user-friendly website to market the service, handle sign-ups, and provide documentation.

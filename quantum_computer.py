@@ -26,35 +26,71 @@ def get_device(device_type):
     else:
         raise ValueError("Invalid device type specified. Choose 'local' or 'aws'.")
 
-def run_quantum_computer(device_type):
+def create_bell_state_circuit():
+    """Creates a quantum circuit that prepares a Bell state."""
+    c = Circuit()
+    c.h(0)
+    c.cnot(0, 1)
+    return c
+
+def generate_random_number_circuit(n_bits):
+    """Creates a quantum circuit for generating random numbers."""
+    if n_bits <= 0:
+        raise ValueError("Number of bits must be a positive integer.")
+
+    circuit = Circuit()
+    # Apply Hadamard gate to each qubit to create superposition
+    for i in range(n_bits):
+        circuit.h(i)
+
+    # By default, not specifying a result type means all qubits are measured.
+
+    return circuit
+
+def run_circuit(device, circuit, shots=100):
+    """Runs a quantum circuit on a specified device and returns the results."""
+    print(f"Running circuit on {device.name}...")
+
+    if isinstance(device, AwsDevice):
+        task = device.run(circuit, s3_folder=s3_folder, shots=shots)
+        print(f"Started AWS quantum task: {task.id}")
+        print("Waiting for task to complete...")
+        result = task.result()
+    else: # LocalSimulator
+        task = device.run(circuit, shots=shots)
+        result = task.result()
+
+    return result
+
+def main():
     """
-    Initializes a quantum device, creates a Bell state circuit,
-    runs the circuit, and prints the results.
+    Main function to run the quantum computer example.
+    Initializes a device, creates a Bell state circuit, runs it, and prints results.
     """
+    parser = argparse.ArgumentParser(description="Run a quantum circuit on AWS Braket.")
+    parser.add_argument(
+        "--device",
+        type=str,
+        default="local",
+        choices=["local", "aws"],
+        help="Specify the device to run on: 'local' or 'aws'."
+    )
+    args = parser.parse_args()
+
     try:
-        device = get_device(device_type)
+        device = get_device(args.device)
     except ValueError as e:
         print(f"Error: {e}")
         return
 
     print(f"Initializing Quantum Virtual Computer on {device.name}...")
 
-    # Create a Bell state circuit
-    bell_circuit = Circuit().h(0).cnot(0, 1)
+    # Create and run a Bell state circuit
+    bell_circuit = create_bell_state_circuit()
     print("Created Bell state circuit:")
     print(bell_circuit)
 
-    # Run the circuit on the selected device
-    print("Running circuit...")
-    if device_type == "aws":
-        task = device.run(bell_circuit, s3_folder=s3_folder, shots=100)
-        print(f"Started AWS quantum task: {task.id}")
-        print("This will incur costs. Waiting for task to complete...")
-        # result() will block until the task is complete
-        result = task.result()
-    else: # local simulator
-        task = device.run(bell_circuit, shots=100)
-        result = task.result()
+    result = run_circuit(device, bell_circuit, shots=100)
 
     # Get the measurement counts
     counts = result.measurement_counts
@@ -63,15 +99,5 @@ def run_quantum_computer(device_type):
     print(counts)
     print("---------------")
 
-
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run a quantum circuit on AWS Braket.")
-    parser.add_argument(
-        "--device",
-        type=str,
-        default="local",
-        choices=["local", "aws"],
-        help="Specify the device to run on: 'local' for the local simulator, 'aws' for the AWS SV1 simulator."
-    )
-    args = parser.parse_args()
-    run_quantum_computer(args.device)
+    main()
